@@ -43,6 +43,8 @@ class MessageTruncator:
             tokens_used = 0
             for i, part in enumerate(content):
                 if part.get("type") == "text":
+                    if tokens_used >= max_tokens:
+                        continue
                     text = part.get("text", "")
                     tokens = self.tokenizer.encode(text, add_special_tokens=False)
                     if tokens_used + len(tokens) > max_tokens:
@@ -52,7 +54,8 @@ class MessageTruncator:
                         truncated_text = self.tokenizer.decode(truncated_tokens)
                         if truncated_text:
                             new_content.append({"type": "text", "text": truncated_text})
-                        break  # No more tokens allowed after this
+                        # Keep scanning for images after exhausting the text budget.
+                        tokens_used = max_tokens
                     else:
                         new_content.append(part)
                         tokens_used += len(tokens)
