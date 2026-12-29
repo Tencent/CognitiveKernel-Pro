@@ -235,7 +235,7 @@ def web_agent(task: str) -> dict:
         _all_addings = []
         _all_adding_lines = []
         for line_idx in sorted(hit_lines):
-            if _budget < 0:
+            if _budget <= 0:
                 break
             _line = html_lines[line_idx].rstrip()
             adding = f"...\n{_line}" if (line_idx > _last_idx+1) else _line
@@ -251,10 +251,11 @@ def web_agent(task: str) -> dict:
             _all_addings.append(_line)
             _all_adding_lines.append(_last_idx)
             _budget -= len(_line.encode())  # with regard to bytes!
-        if _last_idx < len(html_lines):
+        if _last_idx + 1 < len(html_lines):
             _all_addings.append("...")
         final_ret = "\n".join(_all_addings)
-        return final_ret
+        # The last line, separators and omission markers must all fit the byte budget.
+        return final_ret.encode("utf-8")[:self.html_md_budget].decode("utf-8", errors="ignore")
 
     def set_multimodal(self, use_multimodal):
         if use_multimodal is not None:
